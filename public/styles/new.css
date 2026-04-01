@@ -1,0 +1,164 @@
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Roboto:wght@300;400;500&display=swap");
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  font-family: "Roboto", sans-serif;
+  background-color: #21252b;
+  color: white;
+  padding: 2rem;
+}
+
+h1 {
+  font-family: "Fredoka", sans-serif;
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+
+form {
+  width: min(430px, 92vw);
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 24px;
+  padding: 2rem;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(6px);
+}
+
+p {
+  margin: 0 0 0.7rem;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+input[type="text"] {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  margin-bottom: 1.4rem;
+  border: none;
+  border-radius: 14px;
+  font-size: 1rem;
+  font-family: "Roboto", sans-serif;
+  outline: none;
+  background: rgba(255, 255, 255, 0.92);
+  color: #333;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+
+input[type="text"]:focus {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+}
+
+input[type="radio"] {
+  display: none;
+}
+
+label {
+  display: inline-flex;
+  width: 38px;
+  height: 38px;
+  margin: 0 0.55rem 0.7rem 0;
+  cursor: pointer;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+label span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+label:hover {
+  transform: translateY(-2px) scale(1.08);
+}
+
+input[type="radio"]:checked+label {
+  transform: scale(1.12);
+}
+
+input[type="radio"]:checked+label span {
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.95),
+    0 0 0 8px rgba(255, 255, 255, 0.22);
+}
+
+.red {
+  background: #db2828;
+}
+
+.orange {
+  background: #f2711c;
+}
+
+.yellow {
+  background: #fbbd08;
+}
+
+.olive {
+  background: #b5cc18;
+}
+
+.green {
+  background: #21ba45;
+}
+
+.teal {
+  background: #00b5ad;
+}
+
+.blue {
+  background: #2185d0;
+}
+
+.violet {
+  background: #6435c9;
+}
+
+.purple {
+  background: #a333c8;
+}
+
+.pink {
+  background: rgb(255, 192, 203);
+}
+
+.spacer {
+  height: 1rem;
+}
+
+button {
+  width: 100%;
+  border: none;
+  border-radius: 14px;
+  padding: 0.95rem 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  font-family: "Fredoka", sans-serif;
+  background: white;
+  color: #7d3c98;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.16);
+}
+
+button:active {
+  transform: translateY(0);
+}

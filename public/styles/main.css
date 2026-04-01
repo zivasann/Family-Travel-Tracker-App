@@ -1,0 +1,236 @@
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap");
+
+html {
+  box-sizing: border-box;
+}
+
+*,
+*:before,
+*:after {
+  box-sizing: inherit;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: #21252b;
+  font-family: "Roboto", sans-serif;
+  color: #ffffff;
+  padding: 1rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* User tabs */
+.tab-view {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 1rem;
+  flex-shrink: 0;
+}
+
+.tab-view>input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tab-view>label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0.75rem 1rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: white;
+  background: #383d46;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.18);
+}
+
+.tab-view>label:hover {
+  transform: translateY(-1px);
+  opacity: 0.95;
+}
+
+.tab-view>input:checked+label {
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2),
+    0 10px 18px rgba(0, 0, 0, 0.22);
+}
+
+/* Add/delete form */
+form[action="/add"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 1rem;
+  flex-shrink: 0;
+}
+
+input[type="text"] {
+  flex: 1 1 260px;
+  min-width: 220px;
+  font-family: "Roboto", sans-serif;
+  outline: 0;
+  background: #f2f2f2;
+  border: 0;
+  border-radius: 14px;
+  margin: 0;
+  padding: 0.95rem 1.1rem;
+  font-size: 0.95rem;
+  color: #21252b;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+}
+
+input[type="text"]::placeholder {
+  color: #666;
+}
+
+button {
+  font-family: "Roboto", sans-serif;
+  outline: 0;
+  border: 0;
+  border-radius: 14px;
+  padding: 0.95rem 1.1rem;
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+}
+
+button:hover {
+  transform: translateY(-1px);
+  opacity: 0.96;
+}
+
+button:active {
+  transform: translateY(0);
+}
+
+.delete-btn {
+  background: #5a606b;
+}
+
+/* Map area */
+.ag-canvas {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0.25rem 0 0.75rem;
+  overflow: hidden;
+}
+
+.ag-canvas_svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-width: 1200px;
+  max-height: 100%;
+}
+
+.ag-canvas_svg path {
+  fill: #383d46;
+  fill-opacity: 1;
+  stroke: #21252b;
+  stroke-opacity: 1;
+  stroke-width: 0.5;
+  transition: fill 0.35s ease, opacity 0.2s ease;
+}
+
+.ag-canvas_svg path:hover {
+  opacity: 0.88;
+}
+
+/* Total count */
+.total-count {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  width: auto;
+  min-width: 160px;
+  border-radius: 999px;
+  background: #383d46;
+  color: white;
+  font-size: 1rem;
+  font-weight: 500;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.16);
+  flex-shrink: 0;
+}
+
+/* Helper */
+.spacer {
+  margin-bottom: 20px;
+}
+
+/* Mobile */
+@media screen and (max-width: 767px) {
+  body {
+    height: auto;
+    min-height: 100%;
+    padding: 1rem;
+    overflow: auto;
+  }
+
+  .tab-view {
+    gap: 0.55rem;
+  }
+
+  .tab-view>label {
+    min-height: 40px;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.88rem;
+  }
+
+  form[action="/add"] {
+    gap: 0.65rem;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    min-width: 0;
+  }
+
+  button {
+    flex: 1 1 auto;
+  }
+
+  .ag-canvas {
+    flex: none;
+    height: auto;
+    min-height: auto;
+    overflow: visible;
+    padding: 1rem 0;
+  }
+
+  .ag-canvas_svg {
+    width: 100%;
+    height: auto;
+    max-height: none;
+  }
+
+  .total-count {
+    width: auto;
+    align-self: center;
+    text-align: center;
+  }
+}
