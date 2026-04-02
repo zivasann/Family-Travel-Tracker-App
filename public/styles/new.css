@@ -1,164 +1,200 @@
-@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Roboto:wght@300;400;500&display=swap");
-
-* {
-  box-sizing: border-box;
+.new-user-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.2rem 0;
 }
 
-body {
-  margin: 0;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  font-family: "Roboto", sans-serif;
-  background-color: #21252b;
-  color: white;
-  padding: 2rem;
+.new-user-card {
+    width: min(100%, 760px);
+    border-radius: 32px;
+    overflow: hidden;
 }
 
-h1 {
-  font-family: "Fredoka", sans-serif;
-  font-size: clamp(2rem, 4vw, 3rem);
-  font-weight: 600;
-  margin-bottom: 1.5rem;
-  text-align: center;
-  letter-spacing: 0.02em;
+.new-user-card .panel-inner {
+    padding: 1.6rem;
 }
 
-form {
-  width: min(430px, 92vw);
-  background: rgba(255, 255, 255, 0.14);
-  border-radius: 24px;
-  padding: 2rem;
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
-  backdrop-filter: blur(6px);
+.section-label {
+    margin-bottom: 0.65rem;
 }
 
-p {
-  margin: 0 0 0.7rem;
-  font-size: 1rem;
-  font-weight: 500;
+.page-title {
+    margin-bottom: 0.55rem;
 }
 
-input[type="text"] {
-  width: 100%;
-  padding: 0.9rem 1rem;
-  margin-bottom: 1.4rem;
-  border: none;
-  border-radius: 14px;
-  font-size: 1rem;
-  font-family: "Roboto", sans-serif;
-  outline: none;
-  background: rgba(255, 255, 255, 0.92);
-  color: #333;
-  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+.new-user-subtitle {
+    margin-top: 0;
+    margin-bottom: 1.6rem;
+    color: var(--text-soft);
+    max-width: 38rem;
+    line-height: 1.55;
 }
 
-input[type="text"]:focus {
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.25);
+.new-user-form {
+    gap: 1.4rem;
 }
 
-input[type="radio"] {
-  display: none;
+.form-group {
+    display: flex;
+    flex-direction: column;
 }
 
-label {
-  display: inline-flex;
-  width: 38px;
-  height: 38px;
-  margin: 0 0.55rem 0.7rem 0;
-  cursor: pointer;
-  border-radius: 50%;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+.field-label {
+    display: inline-block;
+    margin-bottom: 0.7rem;
+    color: var(--text-main);
+    font-weight: 600;
+    font-size: 0.98rem;
 }
 
-label span {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
+.new-user-form input[type="text"] {
+    height: 40px;
+    background-color: rgba(255, 255, 255, 0.08);
+    border: none;
+    color: var(--text-soft);
+
 }
 
-label:hover {
-  transform: translateY(-2px) scale(1.08);
+/* colour grid */
+.color-picker {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.9rem;
+    margin-top: 0.25rem;
 }
 
-input[type="radio"]:checked+label {
-  transform: scale(1.12);
+.color-picker input[type="radio"] {
+    display: none;
 }
 
-input[type="radio"]:checked+label span {
-  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.95),
-    0 0 0 8px rgba(255, 255, 255, 0.22);
+/* softer tile */
+.color-option {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1 / 1;
+    border-radius: 22px;
+    background: linear-gradient(180deg,
+            rgba(255, 255, 255, 0.08),
+            rgba(255, 255, 255, 0.045));
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    cursor: pointer;
+    transition:
+        transform 0.18s ease,
+        border-color 0.18s ease,
+        background 0.18s ease,
+        box-shadow 0.18s ease;
+}
+
+.color-option:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(180deg,
+            rgba(255, 255, 255, 0.11),
+            rgba(255, 255, 255, 0.06));
+    border-color: rgba(255, 255, 255, 0.18);
+}
+
+.color-picker input[type="radio"]:checked+.color-option {
+    border-color: rgba(255, 255, 255, 0.34);
+    background: linear-gradient(180deg,
+            rgba(255, 255, 255, 0.14),
+            rgba(255, 255, 255, 0.08));
+    box-shadow:
+        0 0 0 3px rgba(255, 255, 255, 0.05),
+        0 10px 18px rgba(0, 0, 0, 0.16);
+}
+
+/* colour dot */
+.color-option span {
+    display: block;
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    border: 2px solid rgba(255, 255, 255, 0.34);
+    box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.18),
+        0 4px 10px rgba(0, 0, 0, 0.16);
 }
 
 .red {
-  background: #db2828;
-}
-
-.orange {
-  background: #f2711c;
-}
-
-.yellow {
-  background: #fbbd08;
-}
-
-.olive {
-  background: #b5cc18;
+    background: #c98282;
 }
 
 .green {
-  background: #21ba45;
+    background: #7aa07e;
+}
+
+.yellow {
+    background: #c8b871;
+}
+
+.olive {
+    background: #889061;
+}
+
+.orange {
+    background: #c68f6d;
 }
 
 .teal {
-  background: #00b5ad;
+    background: #8ad3ce;
 }
 
 .blue {
-  background: #2185d0;
+    background: #6d8fc9;
 }
 
 .violet {
-  background: #6435c9;
+    background: #8c7bc7;
 }
 
 .purple {
-  background: #a333c8;
+    background: #9872bc;
 }
 
 .pink {
-  background: rgb(255, 192, 203);
+    background: #c987ac;
 }
 
-.spacer {
-  height: 1rem;
+.new-user-actions {
+    margin-top: 1.4rem;
 }
 
-button {
-  width: 100%;
-  border: none;
-  border-radius: 14px;
-  padding: 0.95rem 1rem;
-  font-size: 1rem;
-  font-weight: 600;
-  font-family: "Fredoka", sans-serif;
-  background: white;
-  color: #7d3c98;
-  cursor: pointer;
-  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+.new-user-actions .add-user-btn {
+    width: 100%;
+    min-height: 58px;
 }
 
-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 22px rgba(0, 0, 0, 0.16);
-}
+/* mobile */
+@media (max-width: 640px) {
+    .new-user-page {
+        align-items: stretch;
+        padding: 0;
+    }
 
-button:active {
-  transform: translateY(0);
+    .new-user-card {
+        width: 100%;
+        border-radius: 24px;
+    }
+
+    .new-user-card .panel-inner {
+        padding: 1rem;
+    }
+
+    .color-picker {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 0.75rem;
+    }
+
+    .color-option {
+        border-radius: 18px;
+    }
+
+    .color-option span {
+        width: 24px;
+        height: 24px;
+    }
 }

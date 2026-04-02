@@ -3,13 +3,13 @@ import bodyParser from "body-parser";
 import pg from "pg";
 import env from "dotenv";
 
-// Load environment variables from .env file (if you have any)
+// Load environment variables
 env.config();
 
 const app = express();
 const port = process.env.PORT || 3000;
 
-// DB client
+// Database client
 const db = new pg.Client({
   user: process.env.DB_USER,
   host: process.env.DB_HOST,
@@ -44,12 +44,11 @@ async function getVisitedCountryCodesByUser(userId) {
     "SELECT country_code FROM visited_countries WHERE user_id = $1 ORDER BY id ASC;",
     [userId]
   );
-  return result.rows.map((row) => row.country_code);
+  return result.rows.map((row) => (row.country_code || "").trim());
 }
 
 async function getVisitedData(userId) {
-  const usersResult = await db.query("SELECT * FROM users ORDER BY id;");
-  const users = usersResult.rows;
+  const users = await getUsers();
 
   if (!userId) {
     return {
@@ -58,22 +57,12 @@ async function getVisitedData(userId) {
       total: 0,
       currentUserId: null,
       color: "teal",
+      currentUser: null,
     };
   }
 
-  const userResult = await db.query("SELECT * FROM users WHERE id = $1;", [
-    userId,
-  ]);
-  const currentUser = userResult.rows[0];
-
-  const visitedResult = await db.query(
-    "SELECT country_code FROM visited_countries WHERE user_id = $1 ORDER BY id;",
-    [userId]
-  );
-
-  const countries = visitedResult.rows.map((r) =>
-    (r.country_code || "").trim()
-  );
+  const currentUser = await getUserById(userId);
+  const countries = await getVisitedCountryCodesByUser(userId);
 
   return {
     users,
@@ -86,60 +75,66 @@ async function getVisitedData(userId) {
 }
 
 // ---------- Routes ----------
+
+// Home page
 app.get("/", async (req, res) => {
   try {
     const users = await getUsers();
 
-    // If currentUserId doesn't exist (e.g. deleted user), fallback to first user
+    // If selected user no longer exists, fallback to first user
     const currentUser =
       (await getUserById(currentUserId)) || (users.length ? users[0] : null);
 
     if (!currentUser) {
-      // No users in DB yet - render page with empty data
       return res.render("index.ejs", {
         users: [],
         currentUser: null,
         countries: [],
         total: 0,
         color: "teal",
+        error: null,
       });
     }
 
     currentUserId = currentUser.id;
-
     const countries = await getVisitedCountryCodesByUser(currentUserId);
 
     res.render("index.ejs", {
       users,
-      currentUser, // useful in EJS: currentUser.name, currentUser.color, currentUser.id
-      countries, // array of codes: ["PL","PT"]
+      currentUser,
+      countries,
       total: countries.length,
-      color: currentUser.color, // keep if your instructor expects "color"
+      color: currentUser.color,
+      error: null,
     });
   } catch (err) {
-    console.log(err);
+    console.error(err);
     res.status(500).send("Server error.");
   }
 });
 
+// Switch user or go to new user page
 app.post("/user", async (req, res) => {
-  if (req.body.add === "new") {
-    return res.redirect("/new");
-  }
   try {
-    const selectedUserId = Number(req.body.user); // <- your form sends "user" as a number
+    if (req.body.add === "new") {
+      return res.redirect("/new");
+    }
 
-    if (!Number.isInteger(selectedUserId)) return res.redirect("/");
+    const selectedUserId = Number(req.body.user);
+
+    if (!Number.isInteger(selectedUserId)) {
+      return res.redirect("/");
+    }
 
     currentUserId = selectedUserId;
     res.redirect("/");
   } catch (err) {
-    console.log(err);
+    console.error(err);
     res.redirect("/");
   }
 });
 
-// Add a visited country (for the currently selected user)
+// Add country
 app.post("/add", async (req, res) => {
   try {
     const inputName = (req.body.country || "").trim();
@@ -159,9 +154,8 @@ app.post("/add", async (req, res) => {
       });
     }
 
-    // Look up country code from country name (case-insensitive)
     const lookup = await db.query(
-      "SELECT country_code FROM countries WHERE country_name ILIKE '%' || $1 || '%' LIMIT 1",
+      "SELECT country_code FROM countries WHERE country_name ILIKE '%' || $1 || '%' LIMIT 1;",
       [inputName]
     );
 
@@ -174,9 +168,8 @@ app.post("/add", async (req, res) => {
 
     const code = (lookup.rows[0].country_code || "").trim();
 
-    // Insert for THIS user
     await db.query(
-      "INSERT INTO visited_countries (country_code, user_id) VALUES ($1, $2)",
+      "INSERT INTO visited_countries (country_code, user_id) VALUES ($1, $2);",
       [code, currentUserId]
     );
 
@@ -186,7 +179,6 @@ app.post("/add", async (req, res) => {
 
     const pageData = await getVisitedData(currentUserId);
 
-    // Postgres unique violation (duplicate for this user)
     if (err.code === "23505") {
       return res.render("index.ejs", {
         ...pageData,
@@ -194,7 +186,6 @@ app.post("/add", async (req, res) => {
       });
     }
 
-    // Any other unexpected error
     res.render("index.ejs", {
       ...pageData,
       error: "An unexpected error occurred. Please try again.",
@@ -202,34 +193,7 @@ app.post("/add", async (req, res) => {
   }
 });
 
-app.get("/new", (req, res) => {
-  res.render("new.ejs");
-});
-
-app.post("/new", async (req, res) => {
-  console.log("POST /new hit. body =", req.body);
-
-  try {
-    const name = (req.body.name || "").trim();
-    const color = (req.body.color || "").trim();
-
-    if (!name || !color) return res.redirect("/new");
-
-    const result = await db.query(
-      "INSERT INTO users (name, color) VALUES ($1, $2) RETURNING id;",
-      [name, color]
-    );
-
-    currentUserId = result.rows[0].id;
-    return res.redirect("/");
-  } catch (err) {
-    console.log(err);
-    return res.redirect("/new");
-  }
-});
-
-//Delete a country from the visited list (for the currently selected user)
-
+// Delete country
 app.post("/delete", async (req, res) => {
   try {
     const inputName = (req.body.country || "").trim();
@@ -249,9 +213,8 @@ app.post("/delete", async (req, res) => {
       });
     }
 
-    // Find country code from typed name
     const lookup = await db.query(
-      "SELECT country_code FROM countries WHERE country_name ILIKE '%' || $1 || '%' LIMIT 1",
+      "SELECT country_code FROM countries WHERE country_name ILIKE '%' || $1 || '%' LIMIT 1;",
       [inputName]
     );
 
@@ -264,9 +227,8 @@ app.post("/delete", async (req, res) => {
 
     const code = (lookup.rows[0].country_code || "").trim();
 
-    // Delete only for the currently selected user
     const result = await db.query(
-      "DELETE FROM visited_countries WHERE country_code = $1 AND user_id = $2",
+      "DELETE FROM visited_countries WHERE country_code = $1 AND user_id = $2;",
       [code, currentUserId]
     );
 
@@ -289,7 +251,62 @@ app.post("/delete", async (req, res) => {
   }
 });
 
-// Server
+// New user page
+app.get("/new", (req, res) => {
+  res.render("new.ejs");
+});
+
+// Create new user
+app.post("/new", async (req, res) => {
+  try {
+    const name = (req.body.name || "").trim();
+    const color = (req.body.color || "").trim();
+
+    if (!name || !color) {
+      return res.redirect("/new");
+    }
+
+    const result = await db.query(
+      "INSERT INTO users (name, color) VALUES ($1, $2) RETURNING id;",
+      [name, color]
+    );
+
+    currentUserId = result.rows[0].id;
+    res.redirect("/");
+  } catch (err) {
+    console.error(err);
+    res.redirect("/new");
+  }
+});
+
+// Delete user
+app.post("/delete-user", async (req, res) => {
+  try {
+    const userIdToDelete = Number(req.body.userId);
+
+    if (!Number.isInteger(userIdToDelete)) {
+      return res.redirect("/");
+    }
+
+    await db.query("DELETE FROM visited_countries WHERE user_id = $1;", [
+      userIdToDelete,
+    ]);
+
+    await db.query("DELETE FROM users WHERE id = $1;", [userIdToDelete]);
+
+    if (currentUserId === userIdToDelete) {
+      const users = await getUsers();
+      currentUserId = users.length ? users[0].id : null;
+    }
+
+    res.redirect("/");
+  } catch (err) {
+    console.error(err);
+    res.status(500).send("Could not delete user.");
+  }
+});
+
+// Start server
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);
 });
